@@ -10,12 +10,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deployment Started
-        run: |
-          echo "🚀 GitHub Actions is working!"
-          echo "Deploying to ${{ secrets.EC2_HOST }}"
-          echo "User: ${{ secrets.EC2_USER }}"
-          echo "Port: ${{ secrets.EC2_PORT }}"
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_DEPLOY_KEY }}
+          port: ${{ secrets.EC2_PORT }}
+          script: |
+            cd ~/flask_project
+            git pull origin main
+            sudo docker build -t student-api .
+            sudo docker stop student-container || true
+            sudo docker rm student-container || true
+            sudo docker run -d -p 5000:5000 --name student-container student-api
