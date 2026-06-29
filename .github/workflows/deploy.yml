@@ -14,4 +14,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Deployment Started
-        run: echo "Deployment Started Successfully"
+        run: |
+          echo "🚀 GitHub Actions is working!"
+          echo "Deploying to ${{ secrets.EC2_HOST }}"
+          echo "User: ${{ secrets.EC2_USER }}"
+          echo "Port: ${{ secrets.EC2_PORT }}"
